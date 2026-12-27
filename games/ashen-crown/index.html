@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>잿빛 왕관</title>
+<meta name="claude:search" content="잿빛 왕관은 브라우저에서 바로 하는 2D 픽셀 중세 액션 RPG 게임이다. 세 직업 중 하나를 골라 몬스터를 사냥하고, 성문을 부수고 성주를 쓰러뜨려 다섯 성을 차지한 뒤 경쟁 길드의 공성을 막는다. 횃불이 비추는 어두운 탑다운 화면에 재가 내리는 다크 판타지 분위기이며, 레트로 MMORPG풍 공성전·영지 점령 게임이다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Song+Myung&display=swap">
+<link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+<div id="game">
+  <canvas id="cv" aria-label="게임 화면"></canvas>
+  <div id="vignette"></div>
+
+  <!-- 시작 화면 -->
+  <section id="title">
+    <div class="mast">
+      <p class="eyebrow">벨마르 연대기 · 재의 십 년</p>
+      <h1>잿빛 왕관</h1>
+      <p class="lede">왕이 죽던 밤 왕관은 다섯 조각으로 갈라졌고, 다섯 성주는 죽지 않는 몸이 되었다. 몰살당한 깃발단의 마지막 까마귀가 성을 하나씩 되찾는다.</p>
+      <ul class="how">
+        <li>성문을 부수고, 성주를 베고, 깃발을 꺾으면 그 성은 그대의 것</li>
+        <li>성을 가지면 세금이 들어오고, 다른 길드가 공성을 걸어 온다</li>
+        <li>네 성을 모두 차지하면 왕도의 봉인이 풀린다</li>
+      </ul>
+    </div>
+    <div class="pick">
+      <button id="btnContinue" class="btn big gold" hidden></button>
+      <h2>직업을 골라 시작</h2>
+      <div id="classes"></div>
+      <p id="newHint" class="note">진행 상황은 이 브라우저에 자동 저장됩니다</p>
+    </div>
+  </section>
+
+  <!-- HUD -->
+  <div id="hud" hidden>
+    <div id="status" class="panel">
+      <div class="who"><b id="lv">Lv.1</b><span id="cls"></span><em id="zone"></em></div>
+      <div class="bar hp"><i id="hpBar"></i><span id="hpTxt"></span></div>
+      <div class="bar mp"><i id="mpBar"></i><span id="mpTxt"></span></div>
+      <div class="bar xp"><i id="xpBar"></i></div>
+      <div id="quest"><b id="qTitle"></b><span id="qBody"></span></div>
+    </div>
+
+    <div id="topright">
+      <canvas id="mini" class="panel" width="120" height="120" title="지도 열기"></canvas>
+      <div id="gold" class="panel"></div>
+      <div class="menus">
+        <button id="btnMap" class="btn">지도 M</button>
+        <button id="btnChar" class="btn">정보 C</button>
+        <button id="btnMute" class="btn">소리 끄기</button>
+      </div>
+    </div>
+
+    <button id="siege" class="panel" hidden></button>
+    <div id="toast"></div>
+    <div id="chat" class="panel" aria-live="polite"></div>
+    <button id="prompt" class="btn gold" hidden></button>
+
+    <div id="actions">
+      <button id="btnAuto" class="act small">자동<kbd>R</kbd></button>
+      <button id="btnHP" class="act small pot hp"><b id="potHP">0</b>체력<kbd>Q</kbd></button>
+      <button id="btnMP" class="act small pot mp"><b id="potMP">0</b>마나<kbd>E</kbd></button>
+      <button id="sk0" class="act skill"><span class="nm"></span><kbd>1</kbd><i class="cd"></i></button>
+      <button id="sk1" class="act skill"><span class="nm"></span><kbd>2</kbd><i class="cd"></i></button>
+      <button id="sk2" class="act skill"><span class="nm"></span><kbd>3</kbd><i class="cd"></i></button>
+      <button id="btnAtk" class="act attack">공격<kbd>Space</kbd></button>
+    </div>
+    <div id="joy" hidden><i id="joyKnob"></i></div>
+  </div>
+
+  <!-- 대화 -->
+  <div id="dialog" class="panel" hidden>
+    <b id="dlgWho"></b>
+    <p id="dlgText"></p>
+    <span class="more">눌러서 계속</span>
+  </div>
+  <div id="choice" class="panel" hidden></div>
+
+  <!-- 메뉴 -->
+  <div id="modal" hidden>
+    <div class="sheet panel">
+      <header><h3 id="modalTitle"></h3><span id="modalGold"></span><button id="modalClose" class="btn">닫기</button></header>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- 이야기 / 사망 -->
+  <div id="story" hidden><div id="storyBody"></div><button id="storyNext" class="btn big">다음</button></div>
+  <div id="death" hidden><h2>쓰러졌다</h2><p><span id="deathT">4</span>초 뒤 거점에서 깨어난다</p></div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/gfx.js"></script>
+<script src="js/world.js"></script>
+<script src="js/game.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
