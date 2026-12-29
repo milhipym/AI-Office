@@ -285,7 +285,7 @@ function frame(t) {
     UI.update(dt);
     saveT += dt; if (saveT > 20) { saveT = 0; saveGame(); }
   }
-  render(dt);
+  render(dt); Music.tick(dt);
   requestAnimationFrame(frame);
 }
 function boot(hot) {

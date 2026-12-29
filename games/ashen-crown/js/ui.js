@@ -33,7 +33,17 @@ function sfx(name) {
     case 'alarm': [0, 0.3, 0.6].forEach(w => { tone(880, 0.12, 'square', 0.05, w); tone(660, 0.12, 'square', 0.05, w + 0.13); }); break;
   }
 }
-function initAudio() { if (Snd.ctx) return; try { Snd.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { Snd.ctx = null; } }
+function initAudio() {
+  if (!Snd.ctx) { try { Snd.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { Snd.ctx = null; } }
+  if (Snd.ctx && Snd.ctx.state === 'suspended') Snd.ctx.resume();
+}
+/* 소리 설정: 0 모두 켬 · 1 음악만 끔 · 2 모두 끔 (브라우저에 기억) */
+const SOUND_KEY = 'ashen-crown-sound';
+function setSound(mode) {
+  Snd.mode = mode; Snd.muted = mode === 2; Music.on = mode === 0;
+  $('btnMute').textContent = ['음악 끄기', '소리 끄기', '소리 켜기'][mode];
+  try { localStorage.setItem(SOUND_KEY, String(mode)); } catch (e) {}
+}
 
 const UI = {
   started: false, menuOpen: null, menuCastle: null, hudT: 0, miniT: 0, joy: null,
@@ -323,7 +333,11 @@ function bindInput() {
   hold('btnHP', () => usePotion('hp')); hold('btnMP', () => usePotion('mp'));
   $('btnAuto').onclick = toggleAuto;
   $('btnMap').onclick = () => UI.menu('map'); $('btnChar').onclick = () => UI.menu('char'); $('btnJournal').onclick = () => UI.menu('journal');
-  $('btnMute').onclick = () => { Snd.muted = !Snd.muted; $('btnMute').textContent = Snd.muted ? '소리 켜기' : '소리 끄기'; };
+  $('btnMute').onclick = () => setSound(((Snd.mode || 0) + 1) % 3);
+  let sm = 0; try { sm = +localStorage.getItem(SOUND_KEY) || 0; } catch (e) {}
+  setSound(sm > 2 ? 0 : sm);
+  // 브라우저는 첫 입력 전에는 소리를 막는다 → 첫 입력에서 소리를 연다 (시작 화면 음악)
+  ['pointerdown', 'keydown'].forEach(ev => window.addEventListener(ev, initAudio, { passive: true }));
   $('siege').onclick = () => UI.menu('map');
   $('mini').onclick = () => UI.menu('map');
   $('prompt').onclick = () => { if (UI.promptNpc) interact(UI.promptNpc); };
