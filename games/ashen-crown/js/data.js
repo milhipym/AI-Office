@@ -14,11 +14,13 @@ const CLASSES = {
     desc: '부러진 서약의 방패를 든 기사. 적 한가운데서 버티며 성문을 연다.',
     hp: 170, mp: 40, atk: 12, def: 8, spd: 62, range: 20, atkCd: 0.55, ranged: false,
     hpLv: 28, mpLv: 4, atkLv: 2.3, defLv: 1.5,
+    finisher: '가르기',
     look: { skin:'#d9b08c', hair:'#2a2420', armor:'#6a7486', trim:'#aeb7c8', legs:'#3a4050', cape:'#7a1f27', helm:'helm', weapon:'sword', shield:'#7a1f27' },
     skills: [
       { id:'bash',  name:'방패 강타', short:'강타',   lv:1, mp:8,  cd:5,  type:'arc',  mult:1.9, range:28, stun:1.6, desc:'정면의 적을 후려쳐 기절시킨다.' },
       { id:'whirl', name:'회전 베기', short:'회전',   lv:4, mp:14, cd:8,  type:'nova', mult:1.7, radius:40, color:'#d8dce6', desc:'주위의 모든 적을 벤다.' },
-      { id:'oath',  name:'불굴의 서약', short:'서약', lv:8, mp:20, cd:22, type:'buff', dur:7, defMul:0.45, heal:0.25, desc:'7초간 받는 피해가 크게 줄고 체력을 회복한다.' }
+      { id:'oath',  name:'불굴의 서약', short:'서약', lv:8, mp:20, cd:22, type:'buff', dur:7, defMul:0.45, heal:0.25, desc:'7초간 받는 피해가 크게 줄고 체력을 회복한다.' },
+      { id:'charge', name:'깃발 돌격', short:'돌격', lv:12, mp:24, cd:16, type:'charge', mult:2.4, dist:96, stun:1.0, desc:'앞으로 돌진해 길 위의 적을 모두 밀쳐 낸다.' }
     ]
   },
   arbalist: {
@@ -26,11 +28,13 @@ const CLASSES = {
     desc: '깃발단의 석궁수. 멀리서 꿰뚫고, 잡히기 전에 사라진다.',
     hp: 138, mp: 55, atk: 14, def: 5, spd: 68, range: 96, atkCd: 0.7, ranged: true, projColor: '#d9c9a0', projSpeed: 230,
     hpLv: 22, mpLv: 6, atkLv: 2.7, defLv: 1.0,
+    finisher: '삼연사',
     look: { skin:'#cfa582', hair:'#191919', armor:'#3d4a3a', trim:'#8a7a4a', legs:'#2c2a26', cape:'#20242c', helm:'hood', weapon:'xbow' },
     skills: [
       { id:'pierce', name:'관통 볼트', short:'관통',   lv:1, mp:9,  cd:4,  type:'shot',   mult:2.3, pierce:true, speed:300, color:'#f0e0a8', desc:'일직선의 적을 모두 꿰뚫는다.' },
       { id:'rain',   name:'화살비', short:'화살비',   lv:4, mp:16, cd:9,  type:'ground', mult:2.0, radius:36, delay:0.5, color:'#d9c9a0', desc:'지정한 곳에 화살을 쏟아붓는다.' },
-      { id:'leap',   name:'그림자 도약', short:'도약', lv:8, mp:12, cd:10, type:'dash',   dist:64, spdMul:1.45, dur:4, desc:'순식간에 물러나고 잠시 빨라진다.' }
+      { id:'leap',   name:'그림자 도약', short:'도약', lv:8, mp:12, cd:10, type:'dash',   dist:64, spdMul:1.45, dur:4, desc:'순식간에 물러나고 잠시 빨라진다.' },
+      { id:'murder', name:'까마귀 떼', short:'떼화살', lv:12, mp:26, cd:15, type:'volley', mult:1.3, count:7, spread:0.55, speed:280, color:'#f0e0a8', desc:'부채꼴로 일곱 발의 관통 볼트를 쏜다.' }
     ]
   },
   ashbinder: {
@@ -38,24 +42,26 @@ const CLASSES = {
     desc: '잿빛 비를 읽는 자. 약하지만, 전장을 통째로 태운다.',
     hp: 124, mp: 90, atk: 16, def: 4, spd: 60, range: 88, atkCd: 0.8, ranged: true, projColor: '#b48cff', projSpeed: 190,
     hpLv: 20, mpLv: 10, atkLv: 3.0, defLv: 0.9,
+    finisher: '폭발탄',
     look: { skin:'#c9b5a8', hair:'#8d8d99', armor:'#3a2d4a', trim:'#8b6fc0', legs:'#2a2136', cape:null, helm:'hood', weapon:'staff', robe:true },
     skills: [
       { id:'storm', name:'재 폭풍', short:'폭풍',   lv:1, mp:14, cd:5,  type:'ground', mult:2.5, radius:38, delay:0.55, color:'#b48cff', desc:'재의 소용돌이를 일으켜 범위 피해.' },
       { id:'chain', name:'서리 사슬', short:'사슬', lv:4, mp:16, cd:10, type:'nova',   mult:1.1, radius:52, slow:3.5, color:'#9fd8ff', desc:'주위의 적을 얼려 느리게 만든다.' },
-      { id:'drain', name:'영혼 흡수', short:'흡수', lv:8, mp:22, cd:12, type:'drain',  mult:2.8, range:100, heal:0.6, desc:'적의 생명을 빨아들여 회복한다.' }
+      { id:'drain', name:'영혼 흡수', short:'흡수', lv:8, mp:22, cd:12, type:'drain',  mult:2.8, range:100, heal:0.6, desc:'적의 생명을 빨아들여 회복한다.' },
+      { id:'verdict', name:'재의 심판', short:'심판', lv:12, mp:34, cd:18, type:'meteor', mult:2.0, radius:30, count:5, color:'#ff9a5a', desc:'대상 주위에 불타는 재 다섯 덩이를 떨군다.' }
     ]
   }
 };
 
 /* 몬스터: hp/atk 는 레벨 공식에 곱하는 배수 */
 const MOBS = {
-  wolf:      { name:'잿빛 늑대',   spr:'wolf',      hp:0.9, atk:1.0, spd:60, range:13, cd:1.1 },
+  wolf:      { name:'잿빛 늑대',   spr:'wolf',      hp:0.9, atk:1.0, spd:60, range:13, cd:1.1, pounce:true },
   skel:      { name:'떠도는 해골', spr:'skel',      hp:1.1, atk:0.9, spd:38, range:15, cd:1.3 },
   deserter:  { name:'탈영병',      spr:'deserter',  hp:1.2, atk:1.0, spd:46, range:16, cd:1.2 },
   bowman:    { name:'탈영 궁수',   spr:'bowman',    hp:0.8, atk:0.9, spd:42, range:84, cd:1.7, ranged:true, proj:'#c9b98a' },
   ghoul:     { name:'늪 구울',     spr:'ghoul',     hp:1.4, atk:1.0, spd:40, range:15, cd:1.2 },
   cultist:   { name:'재의 광신도', spr:'cultist',   hp:0.8, atk:1.1, spd:40, range:84, cd:1.8, ranged:true, proj:'#9be36a' },
-  frostwolf: { name:'서리 늑대',   spr:'frostwolf', hp:1.0, atk:1.1, spd:66, range:13, cd:1.0 },
+  frostwolf: { name:'서리 늑대',   spr:'frostwolf', hp:1.0, atk:1.1, spd:66, range:13, cd:1.0, pounce:true },
   wraith:    { name:'서리 망령',   spr:'wraith',    hp:0.9, atk:1.2, spd:44, range:80, cd:1.8, ranged:true, proj:'#9fd8ff' },
   thornkn:   { name:'가시 기사',   spr:'thornkn',   hp:1.5, atk:1.1, spd:44, range:17, cd:1.2 },
   rosewitch: { name:'장미 마녀',   spr:'rosewitch', hp:0.9, atk:1.3, spd:42, range:86, cd:1.8, ranged:true, proj:'#ff6f91' },
@@ -65,12 +71,12 @@ const MOBS = {
 
 /* 지역: 사냥터 구성과 권장 레벨 */
 const ZONES = {
-  home:  { name:'까마귀 들판',   lv:[1,3],   mobs:['wolf','wolf','skel'] },
-  south: { name:'불탄 평원',     lv:[4,7],   mobs:['deserter','bowman','wolf'] },
-  west:  { name:'검은 늪',       lv:[8,11],  mobs:['ghoul','cultist','ghoul'] },
-  north: { name:'서리 고원',     lv:[12,15], mobs:['frostwolf','wraith','frostwolf'] },
-  east:  { name:'가시 숲',       lv:[16,19], mobs:['thornkn','rosewitch','thornkn'] },
-  ash:   { name:'재의 벌판',     lv:[20,22], mobs:['ashguard','ashwraith'] }
+  home:  { name:'까마귀 들판',   lv:[1,3],   mobs:['wolf','wolf','skel'], elite:['송곳니 우두머리 그라크','wolf'] },
+  south: { name:'불탄 평원',     lv:[4,7],   mobs:['deserter','bowman','wolf'], elite:['탈영대장 오르간','deserter'] },
+  west:  { name:'검은 늪',       lv:[8,11],  mobs:['ghoul','cultist','ghoul'], elite:['늪의 어미 구울','ghoul'] },
+  north: { name:'서리 고원',     lv:[12,15], mobs:['frostwolf','wraith','frostwolf'], elite:['흰 재앙 스콜','frostwolf'] },
+  east:  { name:'가시 숲',       lv:[16,19], mobs:['thornkn','rosewitch','thornkn'], elite:['가시 기사단장 로엔','thornkn'] },
+  ash:   { name:'재의 벌판',     lv:[20,22], mobs:['ashguard','ashwraith'], elite:['재의 집행관','ashguard'] }
 };
 
 const CASTLES = [
@@ -94,9 +100,9 @@ const GATE_DIR = { N:[0,-1], S:[0,1], E:[1,0], W:[-1,0] };
 
 const PLAYER_GUILD = { id:'player', name:'까마귀 깃발단', color:'#d9b45a' };
 const GUILDS = [
-  { id:'wolves', name:'붉은 늑대단',     color:'#c0392b', leader:'피송곳니 가르' },
-  { id:'lily',   name:'검은 백합 상회',   color:'#8e5bd0', leader:'상회주 베아트릭스' },
-  { id:'mask',   name:'철가면 용병대',   color:'#3f9f98', leader:'이름 없는 대장' }
+  { id:'wolves', name:'붉은 늑대단',     color:'#c0392b', leader:'피송곳니 가르', taunt:'성벽이 높으면 뭐 하나. 지키는 놈이 까마귀 한 마리인데.' },
+  { id:'lily',   name:'검은 백합 상회',   color:'#8e5bd0', leader:'상회주 베아트릭스', taunt:'그 성, 장부에는 벌써 우리 자산으로 올렸답니다.' },
+  { id:'mask',   name:'철가면 용병대',   color:'#3f9f98', leader:'이름 없는 대장', taunt:'계약이다. 원한은 없다.' }
 ];
 
 /* 가짜 월드 채팅(싱글 플레이에서 MMO 분위기를 내는 연출) */
@@ -115,7 +121,11 @@ const CHATTER = [
   '용병은 성을 가질수록 더 데리고 다닐 수 있음',
   '잿빛 비가 그친 날을 본 사람 있나요?',
   '지도 열면 내 성으로 바로 귀환 됩니다',
-  '가시장미 성 여백작 운석 패턴, 바닥 빨간 원 보고 피하세요'
+  '가시장미 성 여백작 운석 패턴, 바닥 빨간 원 보고 피하세요',
+  '구르기 타이밍 맞추면 장판도 그냥 지나갑니다',
+  '게시판 현상범은 지도에 푸른 점으로 뜹니다',
+  '깃발단 일지라는 쪽지를 주웠는데, 누가 쓴 걸까요',
+  '평타 세 번째가 제일 아픕니다. 끊지 말고 치세요'
 ];
 
 /* ───────── 이야기 ───────── */
@@ -127,6 +137,13 @@ const STORY = {
     '그리고 십 년. 살아남은 단 한 사람이 폐허가 된 둥지로 돌아온다.',
     '— 깃발을 다시 세우려면, 성이 필요하다.'
   ],
+  chapter: ['서장 — 돌아온 까마귀', '제1장 — 맹세의 값', '제2장 — 다섯 조각', '제3장 — 재의 옥좌', '종장'],
+  /* 직업별 서장: 그날 밤 그대는 누구였는가 */
+  prologue: {
+    knight: ['그대는 깃발단에서 가장 어린 방패잡이였다. 그날 밤 단장 에다는 그대의 방패를 빼앗아 문을 막고, 그대를 강물에 밀어 넣었다.', '돌려받은 방패 안쪽에는 아직 단장의 손자국이 남아 있다.'],
+    arbalist: ['그대는 깃발단에서 가장 어린 망루지기였다. 가장 먼저 횃불 행렬을 보았고, 가장 먼저 경종을 울렸다.', '종은 아무도 구하지 못했다. 그 뒤로 그대는 소리 없이 쏘는 법만 익혔다.'],
+    ashbinder: ['그대는 깃발단의 막내 서기였다. 재가 내리던 밤, 재는 모두를 태웠지만 그대의 살갗에는 스며들기만 했다.', '왜 자신만 타지 않았는가. 그 물음이 십 년 동안 그대를 걷게 했다.']
+  },
   oswin0: [
     ['오스윈', '…살아 있었구나. 깃발단의 마지막 까마귀.'],
     ['오스윈', '나는 오스윈. 한때 네 단장의 종자였다. 지금은 이 폐허의 묘지기지.'],
@@ -146,6 +163,41 @@ const STORY = {
   oswinAll: [
     ['오스윈', '네 조각이 모였구나. 왕도의 문이 열렸다.'],
     ['오스윈', '…성주들이 내 얘기를 했겠지. 변명은 왕좌 앞에서 하마. 와라.']
+  ],
+  /* 성을 빼앗은 뒤, 오스윈의 반응 (성마다 한 번) */
+  oswinShard: {
+    iron:  [['오스윈', '브란이 무슨 말을 하더냐. …왕이 죽지 않았다고?'], ['오스윈', '죽어 가는 자의 헛소리다. 다음은 서쪽 늪의 흑탑이다. 대주교의 기도에는 귀를 기울이지 마라.']],
+    tower: [['오스윈', '조각이 늘수록 밤마다 속삭임이 또렷해질 게다.'], ['오스윈', '…그 소리에 대답하지 마라. 나는 한 번 대답했고, 십 년을 묘지기로 살았다.']],
+    frost: [['오스윈', '할드가 내 이름을 댔구나.'], ['오스윈', '그래. 명을 들고 간 것은 나다. 명단에서 네 이름을 긁어 지운 것도 나다.'], ['오스윈', '왜 지웠는지는 마지막 조각을 얻으면 알게 된다. 그때도 내 앞에 설 수 있다면, 서라.']],
+    rose:  [['오스윈', '이졸데는 늘 말이 많았지. "그릇"이라… 틀린 말은 아니다.'], ['오스윈', '네 성을 모두 쥐고 있어야 봉인이 풀린다. 빼앗긴 성이 있다면 되찾아라.']]
+  },
+  oswinPages: [
+    ['오스윈', '…에다 단장의 일지를 다 모았구나. 마지막 장도 읽었겠지.'],
+    ['오스윈', '쓰지도, 부수지도 말고 묻으라. 단장다운 말이다. 나는 십 년 동안 그 세 번째 길을 생각조차 못 했다.'],
+    ['오스윈', '왕좌 앞에 서면 선택지가 하나 더 있을 게다. 고르는 것은 너다.']
+  ],
+  /* 성주의 체력이 절반 아래로 떨어질 때 */
+  lordHalf: {
+    iron: '금화 값은 해야지…! 전원, 문을 닫아라!', tower: '재여, 응답하소서!', frost: '그날 밤처럼, 한 명도 남기지 않는다.',
+    rose: '예쁜 그릇에 흠집을 내고 싶진 않았는데.', crown: '그 몸을 내놓아라. 짐의 것이다.'
+  },
+  /* 성을 처음 차지했을 때 조각이 보여 주는 기억 */
+  memory: {
+    iron: ['깃발이 꺾이는 순간, 조각 〈맹세〉가 손바닥을 데웠다.', '— 십 년 전, 이 성의 연회장. 용병왕 브란이 깃발단장 에다와 잔을 부딪친다. "변경은 우리 둘이 지킨다."', '같은 밤, 브란은 왕의 금화 자루를 받았다. 자루에는 깃발단 인원수만큼의 금화가 들어 있었다.', '철맹세 성에 까마귀 깃발이 올랐다. 그러나 성을 가진 자는 이제 표적이다.'],
+    tower: ['조각 〈기도〉는 쥐는 순간부터 속삭였다. 더, 더, 더.', '— 흑탑의 지하. 대주교 모르겐이 왕의 침상 곁에서 기도문을 거꾸로 읽는다. 창밖으로 첫 재가 내린다.', '"폐하께서는 죽음을 거절하셨다. 그러니 누군가 대신 죽어야 한다." 그가 변경의 지도를 펼친다.', '지도 위, 까마귀 둥지에 붉은 원이 그려져 있었다.'],
+    frost: ['조각 〈침묵〉은 아무 소리도 내지 않았다. 대신 그날 밤을 보여 주었다.', '— 눈 대신 재가 쌓이던 둥지. 서리백작의 기병이 문을 부수고, 단장이 그대를 등 뒤로 민다.', '횃불 행렬 맨 끝에 왕의 인장을 든 시종이 서 있다. 젊은 오스윈이다. 그는 울고 있었다.', '그는 명단에서 이름 하나를 긁어 지웠다. 그대의 이름이었다.'],
+    rose: ['조각 〈그릇〉이 다른 조각들을 끌어당긴다. 조각들이 그대의 심장 박동에 맞춰 떤다.', '— 가시장미 성의 온실. 여백작 이졸데가 시든 장미에 재를 뿌리자 꽃이 다시 붉어진다.', '"왕은 새 몸이 필요해. 재에 타지 않는 몸. 오스윈이 하나 숨겨 두었다지." 그녀가 웃는다. "십 년쯤 익히면 쓸 만해질 거야."', '땅 밑 어딘가에서, 봉인이 갈라지는 소리가 들려왔다.']
+  },
+  /* 깃발단장 에다의 일지 — 월드 곳곳에 흩어진 여덟 장 */
+  pages: [
+    '첫째 장 — 새로 들어온 막내가 깃대를 거꾸로 들었다. 웃음이 났다. 변경은 조용하다. 조용한 것이 우리 일이다.',
+    '둘째 장 — 왕도에서 온 전령이 왕의 병환을 숨기라 했다. 숨겨야 하는 병이라면 나을 병이 아니다.',
+    '셋째 장 — 브란이 술자리에서 물었다. 깃발단 목숨 하나가 금화 몇 닢이냐고. 농담하는 눈이 아니었다.',
+    '넷째 장 — 흑탑 지하에서 본 것을 적는다. 왕은 침상에 묶여 있었고, 대주교는 기도문을 거꾸로 읽었다. 우리는 봐서는 안 될 것을 봤다.',
+    '다섯째 장 — 왕의 시종 오스윈이 몰래 찾아왔다. 명단이 돌고 있다고. 한 사람은 빼낼 수 있다고 했다. 나는 막내의 이름을 댔다.',
+    '여섯째 장 — 이졸데의 말로는 왕관이 주인을 고른다. 재에 타지 않는 몸을. 그렇다면 막내는 살아남는 것이 아니라 남겨지는 것이다.',
+    '일곱째 장 — 오늘 밤 그들이 온다. 깃발은 태우지 않겠다. 묻어 두면 언젠가 누군가 다시 세울 것이다.',
+    '마지막 장 — 까마귀야. 왕관을 쓰지도, 부수지도 마라. 쓰면 왕이 네가 되고, 부수면 재가 온 땅에 흩어진다. 우리 곁에 묻어라. 죽은 자가 지키는 것은 아무도 빼앗지 못한다.'
   ],
   lordIntro: {
     iron:  [['용병왕 브란', '까마귀 문장? 하, 십 년 전에 다 죽인 줄 알았는데.'], ['용병왕 브란', '맹세는 값을 치른 쪽에 하는 거다, 꼬마. 덤벼.']],
@@ -180,5 +232,84 @@ const STORY = {
     '죽지 못하던 자들이 비로소 쓰러졌고, 오스윈도 조용히 그 곁에 누웠다.',
     '왕 없는 땅. 성은 이제 깃발을 꽂는 자의 것이다. 길드들의 긴 전쟁이 시작된다.',
     '〈결말 — 새벽의 깃발〉'
+  ],
+  endingBury: [
+    '그대는 왕관을 들고 까마귀 둥지로 돌아왔다.',
+    '단장 에다의 무덤 곁, 십 년 전 깃발이 묻힌 자리에 왕관을 함께 묻었다.',
+    '재의 비는 그치지 않았지만 가늘어졌다. 왕은 그릇을 잃었고, 재는 흩어질 곳을 잃었다.',
+    '오스윈은 삽을 내려놓고 처음으로 편히 앉았다. "묘지기는 둘이면 족하지." 무덤 위에서 까마귀 깃발이 펄럭였다.',
+    '〈결말 — 묻힌 왕관〉'
   ]
 };
+
+/* ───────── 이야기 임무: 마을 사람 셋의 사연 (각 3단계) ───────── */
+const SIDE = {
+  hagen: { role: 'smith', who: '하겐', title: '식은 모루', idle: '쇠는 기억한다. 누가 쥐었는지.', steps: [
+    { goal: '탈영병·탈영 궁수·떠도는 해골에게서 깃발단 검 회수', kind: 'kill', types: ['deserter', 'bowman', 'skel'], need: 6,
+      intro: [['하겐', '까마귀 문장이라… 그 무기, 내가 벼린 거다. 깃발단 쇠붙이는 전부 내 모루에서 나왔지.'], ['하겐', '그날 밤 흩어진 검들을 탈영병과 망자들이 주워 쓰고 있다. 여섯 자루만 되찾아 와라. 녹여서 네 것에 보태 주마.']],
+      wait: '아직 모자라다. 탈영병, 탈영 궁수, 떠도는 해골. 그놈들이 들고 있다.',
+      done: [['하겐', '…에다 단장의 검도 섞여 있군. 손잡이에 이름이 남았어.'], ['하겐', '받아라. 여섯 자루를 네 무기에 녹여 넣었다.']],
+      reward: { gold: 80, wLv: 1 }, rewardText: '80G, 무기 강화 +1' },
+    { goal: '무기를 +3까지 벼린다', kind: 'check', check: () => G.player.wLv >= 3,
+      intro: [['하겐', '하나 털어놓지. 왕관을 다섯으로 쪼갤 때 쓴 정과 망치, 그것도 내가 만들었다. 브란이 금화를 놓고 갔고, 무엇을 쪼갤지는 묻지 않았다.'], ['하겐', '속죄라 하긴 우습지만 네 무기는 끝까지 봐주마. 먼저 +3까지 벼려 와라. 쇠가 버티는지 보자.']],
+      wait: '쇠가 아직 무르다. +3이다.',
+      done: [['하겐', '버티는군. 그럼 진짜 부탁을 하마.']],
+      reward: { gold: 120 }, rewardText: '120G' },
+    { goal: '불탄 평원의 〈녹슨 기사 발더〉 처치', kind: 'elite', zone: 'south', at: [70, 88], name: '녹슨 기사 발더', spr: 'ashguard', lv: 7,
+      intro: [['하겐', '불탄 평원에 〈녹슨 기사 발더〉가 떠돈다. 내 아들이다. 브란 밑에 들어갔다가 재를 맞고 돌아오지 못했지.'], ['하겐', '끝내 다오. 그리고 그 애 검을 가져와라.']],
+      wait: '불탄 평원이다. 지도에 표시해 뒀다. …부탁한다.',
+      done: [['하겐', '…고맙다. 이 검은 녹여서 모루 밑에 묻겠다.'], ['하겐', '앞으로 네 무기를 벼릴 때는 내 손이 덜 떨릴 게다.']],
+      reward: { gold: 300, flag: 'smithBless' }, rewardText: '300G, 강화 성공률 영구 +10%p' }
+  ] },
+  lil: { role: 'merchant', who: '릴', title: '셈이 맞지 않는 장부', idle: '셈은 이제 맞아요. 손님 덕에.', steps: [
+    { goal: '사라진 보급 수레 세 곳을 살핀다', kind: 'scout', pts: [[36, 82], [52, 86], [47, 72]],
+      intro: [['릴', '손님, 물건 말고 일거리도 사시나요? 제 보급 수레 세 대가 길 위에서 사라졌어요.'], ['릴', '도적이라면 물건이 없어야 하는데, 사라진 건 장부뿐이래요. 수레 세 곳을 살펴봐 주세요. 지도에 표시해 드릴게요.']],
+      wait: '수레는 길가에 있어요. 지도의 푸른 표시요.',
+      done: [['릴', '세 대 모두 장부만… 역시. 검은 백합 상회 수법이에요. 빚진 사람 이름만 가져가거든요.'], ['릴', '어떻게 아느냐고요? …제가 그 장부를 쓰던 사람이라서요.']],
+      reward: { gold: 100, potHP: 3 }, rewardText: '100G, 붉은 물약 3병' },
+    { goal: '마을 북쪽 길목의 〈수금꾼 오토〉를 쫓아낸다', kind: 'elite', zone: 'home', at: [24, 80], name: '검은 백합 수금꾼 오토', guild: 'lily', lv: 5,
+      intro: [['릴', '상회주 베아트릭스는 제 언니예요. 재가 내린 뒤로 언니는 사람을 숫자로만 세요.'], ['릴', '언니가 수금꾼을 보냈어요. 마을 북쪽 길목에 진을 쳤대요. 쫓아 주시면 제 가게는 평생 손님 편입니다.']],
+      wait: '마을에서 북쪽으로 난 길, 꺾이는 곳 근처예요.',
+      done: [['릴', '갔군요. …언니한테는 제가 죽었다고 전해질 거예요. 그 편이 나아요.']],
+      reward: { gold: 150, flag: 'shopDisc' }, rewardText: '150G, 물약값 영구 20% 할인' },
+    { goal: '보유한 성의 수비대를 2단계로 증원한다', kind: 'check', check: () => G.castles.some(c => c.owner === 'player' && c.garrison >= 2),
+      intro: [['릴', '마지막 부탁이에요. 성을 가지게 되면 수비대를 한 번 증원해 주세요. 보급은 제가 댈게요.'], ['릴', '제 물건이 성벽 안에 있다는 것. 상인한테는 그게 깃발이에요.']],
+      wait: '성의 집사에게 말을 걸면 수비대를 증원할 수 있어요.',
+      done: [['릴', '까마귀 깃발 아래 릴 잡화점 분점. 듣기 좋네요.'], ['릴', '영지 세금 장부는 제가 봐 드릴게요. 이제 셈이 맞을 거예요.']],
+      reward: { potHP: 5, potMP: 3, flag: 'taxBonus' }, rewardText: '물약 8병, 영지 세금 영구 +20%' }
+  ] },
+  dorn: { role: 'captain', who: '도른', title: '빚진 창', idle: '꺾인 창이라도 쓸 데가 있다면, 써라.', steps: [
+    { goal: '용병을 한 명 고용한다', kind: 'check', check: () => allyCount() >= 1,
+      intro: [['도른', '깃발단이 다시 선다고? 사람 없는 깃발은 천 조각이다. 내 막사에서 한 명 데려가 봐라.']],
+      wait: '막사에서 고용하면 된다. 금화는 받는다.',
+      done: [['도른', '좋아. 그놈들은 금화를 따르지만, 이기는 대장은 더 잘 따른다.']],
+      reward: { gold: 60 }, rewardText: '60G' },
+    { goal: '철맹세 성을 점령한다', kind: 'check', check: () => !!G.flags.shard_iron,
+      intro: [['도른', '나는 브란의 부관이었다. 그 자가 금화 자루를 받던 밤, 나는 창을 꺾고 나왔지. 꺾은 창으로는 아무도 못 지켰다.'], ['도른', '철맹세 성을 빼앗아라. 그 문은 내가 설계했다. 왼쪽 경첩이 약하다.']],
+      wait: '북쪽 길 끝이다. 성문, 성주, 깃발 순서다.',
+      done: [['도른', '브란이 마지막에 뭐라더냐. …죽일 수가 없어서 쪼갰다, 라. 그 자다운 변명이군.']],
+      reward: { gold: 200, flag: 'allyBonus' }, rewardText: '200G, 용병 상한 영구 +1' },
+    { goal: '다른 길드의 공성을 성에서 직접 막아 낸다', kind: 'stat', stat: 'defends', need: 1,
+      intro: [['도른', '성은 뺏는 것보다 지키는 게 어렵다. 다른 길드의 공성을 성벽 안에서 직접 한 번 막아 내라.'], ['도른', '그러면 내 창을 네 깃발 아래 세우겠다.']],
+      wait: '공성 경보가 울리면 지도에서 그 성으로 귀환해라.',
+      done: [['도른', '봤다. 문 앞에서 물러서지 않더군.'], ['도른', '내가 직접 가르친 놈들을 붙여 주마. 전보다 오래 버틸 게다.']],
+      reward: { gold: 300, flag: 'allyBuff' }, rewardText: '300G, 용병 체력·공격력 영구 +20%' }
+  ] }
+};
+
+/* ───────── 과업: 한 번만 달성하는 목표 ───────── */
+const FEATS = [
+  { id: 'k10',  name: '첫 사냥',           desc: '몬스터 10마리 처치',      stat: 'kills',   need: 10,  gold: 40 },
+  { id: 'k150', name: '들판의 청소부',     desc: '몬스터 150마리 처치',     stat: 'kills',   need: 150, gold: 300 },
+  { id: 'roll', name: '재를 스치다',       desc: '구르기로 공격 20회 회피', stat: 'dodges',  need: 20,  gold: 120 },
+  { id: 'gate', name: '문을 여는 자',      desc: '성문 3개 파괴',           stat: 'gates',   need: 3,   gold: 150 },
+  { id: 'el3',  name: '이름난 것들의 천적', desc: '우두머리 3체 처치',       stat: 'elites',  need: 3,   gold: 250 },
+  { id: 'm5',   name: '현상금 사냥꾼',     desc: '게시판 임무 5건 완수',    stat: 'board',   need: 5,   gold: 250 },
+  { id: 'def3', name: '철벽',              desc: '공성 3회 직접 방어',      stat: 'defends', need: 3,   gold: 300 },
+  { id: 'e5',   name: '벼린 쇠',           desc: '무기 또는 갑옷 +5',       get: () => Math.max(G.player.wLv, G.player.aLv), need: 5, gold: 200 },
+  { id: 'c2',   name: '영주',              desc: '성 2개 동시 보유',        get: () => G.castles.filter(c => c.owner === 'player').length, need: 2, gold: 250 },
+  { id: 'c5',   name: '벨마르의 주인',     desc: '성 5개 동시 보유',        get: () => G.castles.filter(c => c.owner === 'player').length, need: 5, gold: 1000 },
+  { id: 'pg8',  name: '남겨진 문장',       desc: '깃발단 일지 8장 수집',    get: () => G.ms.pages.filter(Boolean).length, need: 8, gold: 400 }
+];
+/* 일지가 놓인 자리(타일). 막혀 있으면 가장 가까운 빈칸으로 옮긴다 */
+const PAGE_SPOTS = [[21, 93], [38, 92], [74, 102], [32, 52], [46, 24], [98, 46], [42, 56], [66, 78]];

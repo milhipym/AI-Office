@@ -18,6 +18,7 @@ function sfx(name) {
   switch (name) {
     case 'hit': tone(190, 0.07, 'square', 0.05, 0, 90); break;
     case 'swing': tone(320, 0.06, 'triangle', 0.03, 0, 160); break;
+    case 'roll': tone(240, 0.13, 'triangle', 0.035, 0, 560); break;
     case 'shot': tone(720, 0.07, 'triangle', 0.04, 0, 300); break;
     case 'skill': tone(440, 0.16, 'sawtooth', 0.04, 0, 880); break;
     case 'cast': tone(160, 0.3, 'sawtooth', 0.04, 0, 80); break;
@@ -66,8 +67,15 @@ const UI = {
     opts.forEach(o => { const b = el('button', 'btn big', o.label); b.onclick = () => { box.hidden = true; G.paused = false; sfx('ui'); o.fn(); }; row.appendChild(b); });
   },
   /* 전체 화면 이야기 */
-  story(lines, done) {
+  story(lines, done, o) {
+    o = o || {};
     G.paused = true; const box = $('story'), body = $('storyBody'); box.hidden = false; body.textContent = ''; let i = 0;
+    const bg = $('storyBg'), ttl = $('storyTitle');
+    bg.hidden = !o.scene; ttl.hidden = !o.title; ttl.textContent = o.title || '';
+    if (o.scene) {      // 화면 비율에 맞춰 장면을 그린다 (짧은 변 170px 기준의 픽셀 그림)
+      const a = View.cssW / View.cssH, W = a >= 1 ? Math.min(420, Math.round(170 * a)) : 170, H = a >= 1 ? 170 : Math.min(420, Math.round(170 / a));
+      bg.width = W; bg.height = H; bg.getContext('2d').drawImage(paintScene(o.scene, W, H), 0, 0);
+    }
     const add = () => { const p = el('p', null, lines[i]); body.appendChild(p); i++; $('storyNext').textContent = i >= lines.length ? '계속' : '다음'; };
     $('storyNext').onclick = () => { sfx('ui'); if (i < lines.length) add(); else { box.hidden = true; G.paused = false; if (done) done(); } };
     add();
@@ -85,7 +93,7 @@ const UI = {
   renderMenu() {
     const kind = UI.menuOpen; if (!kind) return;
     const p = G.player, body = $('modalBody'); body.textContent = '';
-    const titles = { smith: '대장간', shop: '잡화점', merc: '용병 막사', castle: UI.menuCastle ? UI.menuCastle.def.name : '성', map: '벨마르 전도', char: '까마귀 ' + CLASSES[p.cls].name };
+    const titles = { smith: '대장간', shop: '잡화점', merc: '용병 막사', castle: UI.menuCastle ? UI.menuCastle.def.name : '성', map: '벨마르 전도', char: '까마귀 ' + CLASSES[p.cls].name, board: '현상금 게시판', journal: '임무 일람' };
     $('modalTitle').textContent = titles[kind];
     $('modalGold').textContent = p.gold + ' G';
     const item = (name, desc, cost, label, ok, fn) => {
@@ -95,8 +103,15 @@ const UI = {
       b.onclick = () => { fn(); UI.renderMenu(); UI.refresh(); }; r.appendChild(b); body.appendChild(r);
     };
     const section = t => body.appendChild(el('h4', null, t));
+    const row = (name, desc, right, cls) => { const r = el('div', 'item' + (cls ? ' ' + cls : '')), l = el('div', 'meta'); l.appendChild(el('b', null, name)); l.appendChild(el('span', null, desc)); r.appendChild(l); if (right) r.appendChild(el('em', 'tag', right)); body.appendChild(r); return r; };
+    // 마을 사람의 사연(이야기 임무)
+    const sideItem = k => {
+      if (G.quest.step < 1) return; const D = SIDE[k], s = G.ms.side[k], st = D.steps[s.step];
+      const desc = s.st === 'end' ? '사연을 모두 들었다' : s.st === 'new' ? `${D.who}의 사연 ${s.step + 1}/${D.steps.length}` : s.st === 'ready' ? '달성 · 보상: ' + st.rewardText : Missions.sideProg(k);
+      item('이야기 · ' + D.title, desc, 0, s.st === 'ready' ? '보고' : s.st === 'new' ? '듣기' : '대화', true, () => { UI.closeMenu(); Missions.sideTalk(k); });
+    };
     const shopItems = () => {
-      const hp = 12 + 2 * p.lv, mp = 10 + 2 * p.lv;
+      const dc = G.flags.shopDisc ? 0.8 : 1, hp = Math.round((12 + 2 * p.lv) * dc), mp = Math.round((10 + 2 * p.lv) * dc);
       item('붉은 물약', `체력 40% 회복 · 보유 ${p.potHP}`, hp, '구매', true, () => { p.gold -= hp; p.potHP++; sfx('potion'); });
       item('붉은 물약 묶음', '다섯 병', hp * 5, '구매', true, () => { p.gold -= hp * 5; p.potHP += 5; sfx('potion'); });
       item('푸른 물약', `마나 50% 회복 · 보유 ${p.potMP}`, mp, '구매', true, () => { p.gold -= mp; p.potMP++; sfx('potion'); });
@@ -105,14 +120,15 @@ const UI = {
       const n = allyCount(), mx = maxAllies(), cost = 50 + 20 * p.lv;
       item('용병 고용', `방패병과 석궁수가 번갈아 합류 · 현재 ${n}/${mx} (성을 가질수록 상한 증가)`, cost, '고용', n < mx, () => { p.gold -= cost; hireAlly(); sfx('level'); });
     };
-    if (kind === 'shop') shopItems();
-    else if (kind === 'merc') mercItems();
+    if (kind === 'shop') { sideItem('lil'); shopItems(); }
+    else if (kind === 'merc') { sideItem('dorn'); mercItems(); }
     else if (kind === 'smith') {
+      sideItem('hagen');
       const rates = [1, 1, 1, 0.9, 0.8, 0.7, 0.6, 0.5, 0.45, 0.4, 0.35, 0.3, 0.25, 0.2, 0.15];
       const ench = (key, name, eff) => {
         const n = p[key];
         if (n >= 15) { item(`${name} +15`, '더는 벼릴 수 없다', 0, '최대', false, () => { }); return; }
-        const cost = Math.round(30 * Math.pow(n + 1, 1.7)), rate = rates[n];
+        const cost = Math.round(30 * Math.pow(n + 1, 1.7)), rate = Math.min(1, rates[n] + (G.flags.smithBless ? 0.1 : 0));
         item(`${name} +${n} → +${n + 1}`, `${eff} · 성공률 ${Math.round(rate * 100)}% (실패해도 단계는 유지)`, cost, '강화', true, () => {
           p.gold -= cost;
           if (Math.random() < rate) { p[key]++; recalc(p); sfx('level'); UI.log(`${name} +${p[key]} 강화 성공.`, 'good'); UI.toast('강화 성공', `${name} +${p[key]}`); }
@@ -130,6 +146,7 @@ const UI = {
         item(`수비대 ${c.garrison}단계 → ${c.garrison + 1}단계`, `수비병 ${2 + 2 * c.garrison}명 → ${4 + 2 * c.garrison}명, 성문·깃발 강화 · 자리를 비웠을 때 방어 확률 상승`, cost, '증원', true, () => { G.player.gold -= cost; c.garrison++; setupCastle(c); sfx('level'); UI.closeMenu(); UI.toast('수비대 증원', `${c.def.name} ${c.garrison}단계`); saveGame(); });
       }
       body.appendChild(el('p', 'note', `30초마다 세금 ${14 * c.def.tier + 4 * c.garrison}G · 현재 방어력 ${castleDefense(c)}`));
+      section('임무'); item('현상금 게시판', '집사가 까마귀 둥지의 게시판을 대신 전한다', 0, '보기', true, () => UI.menu('board'));
       section('용병'); mercItems(); section('보급'); shopItems();
     } else if (kind === 'map') {
       const cv = el('canvas', 'bigmap'); cv.width = MAPW * 3; cv.height = MAPH * 3; body.appendChild(cv); drawMap(cv.getContext('2d'), 3, true);
@@ -144,6 +161,28 @@ const UI = {
         if (s) desc += ` · ${guildById(s.guild).name} 공성 ${s.phase === 'warn' ? Math.ceil(s.t) + '초 전' : '진행 중'}`;
         item(c.def.name, desc, 0, mine ? '귀환' : '적성', mine && G.travelCd <= 0, () => { travelTo(castleSpot(c), c.def.name); UI.closeMenu(); });
       }
+    } else if (kind === 'board') {
+      body.appendChild(el('p', 'note', '수락한 임무는 화면 왼쪽 위에 표시된다. 목표 지점은 지도의 푸른 점과 화면 가장자리의 푸른 화살표가 가리키고, 달성하면 보상은 그 자리에서 들어온다.'));
+      for (const m of G.ms.board) {
+        const rw = `보상 ${m.gold}G · 경험치 ${m.exp}` + (m.pot ? ` · 물약 ${m.pot}병` : '');
+        if (m.state === 'offer') item(`${m.title} · 권장 ${m.lv}레벨`, `${m.desc} · ${rw}`, 0, '수락', true, () => Missions.accept(m));
+        else item(`${m.title} · 진행 중`, `${m.desc} · ${Missions.progress(m)} · ${rw}`, 0, '포기', true, () => Missions.abandon(m));
+      }
+    } else if (kind === 'journal') {
+      const ms = G.ms, q = questText();
+      section('주 임무'); row(q[0], q[1]);
+      section('이야기 임무');
+      for (const k in SIDE) { const D = SIDE[k], s = ms.side[k], st = D.steps[s.step];
+        row(`${D.title} — ${D.who}`, s.st === 'end' ? '완결' : G.quest.step < 1 ? '아직 말을 붙이지 않았다' : s.st === 'new' ? `${D.who}에게 말을 걸면 시작한다` : s.st === 'ready' ? `${D.who}에게 보고 · 보상: ${st.rewardText}` : Missions.sideProg(k), s.st === 'end' ? '완결' : `${s.step}/${D.steps.length}`, s.st === 'end' ? 'done' : ''); }
+      section('게시판 임무');
+      const act = ms.board.filter(m => m.state === 'active');
+      if (!act.length) body.appendChild(el('p', 'note', '진행 중인 임무가 없다. 까마귀 둥지의 현상금 게시판이나 보유한 성의 집사에게서 받는다.'));
+      for (const m of act) item(m.title, `${m.desc} · ${Missions.progress(m)} · 보상 ${m.gold}G`, 0, '포기', true, () => Missions.abandon(m));
+      section('과업');
+      for (const f of FEATS) { const got = !!ms.feats[f.id]; row(f.name, `${f.desc} · 보상 ${f.gold}G`, got ? '달성' : `${Math.min(f.need, Missions.featVal(f))}/${f.need}`, got ? 'done' : ''); }
+      section(`깃발단장 에다의 일지 ${ms.pages.filter(Boolean).length}/${PAGE_SPOTS.length}`);
+      if (!ms.pages.some(Boolean)) body.appendChild(el('p', 'note', '벨마르 곳곳에 흩어진 쪽지. 어둠 속에서 희미하게 빛난다.'));
+      ms.pages.forEach((got, i) => { if (got) body.appendChild(el('p', 'lore', STORY.pages[i])); });
     } else if (kind === 'char') {
       const C = CLASSES[p.cls];
       const grid = el('div', 'stats');
@@ -153,7 +192,7 @@ const UI = {
       section('기술');
       C.skills.forEach((s, i) => { const r = el('div', 'item'), l = el('div', 'meta'); l.appendChild(el('b', null, `${i + 1}. ${s.name}` + (p.lv < s.lv ? ` (${s.lv}레벨)` : ''))); l.appendChild(el('span', null, `${s.desc} · 마나 ${s.mp} · 재사용 ${s.cd}초`)); r.appendChild(l); body.appendChild(r); });
       section('조작');
-      body.appendChild(el('p', 'note', '이동 WASD·방향키 또는 화면 드래그 · 땅/적을 누르면 이동/공격 · 공격 Space · 기술 1 2 3 · 물약 Q E · 대화 F · 지도 M · 자동 사냥 R'));
+      body.appendChild(el('p', 'note', '이동 WASD·방향키 또는 화면 드래그 · 땅/적을 누르면 이동/공격 · 공격 Space (세 번째 연속 공격은 마무리 일격) · 구르기 Shift (0.3초 무적) · 기술 1 2 3 4 · 물약 Q E · 대화 F · 지도 M · 임무 J · 자동 사냥 R'));
       const reset = el('button', 'btn danger', '처음부터 다시 시작'); let armed = false;
       reset.onclick = () => { if (!armed) { armed = true; reset.textContent = '정말 지웁니다 — 한 번 더 누르기'; return; } clearSave(); location.reload(); };
       body.appendChild(reset);
@@ -172,12 +211,15 @@ const UI = {
     $('zone').textContent = ZONES[zoneAt(Math.floor(p.x / TILE), Math.floor(p.y / TILE))].name;
     $('potHP').textContent = p.potHP; $('potMP').textContent = p.potMP;
     const sk = CLASSES[p.cls].skills;
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < sk.length; i++) {
       const b = $('sk' + i), s = sk[i], locked = p.lv < s.lv;
       b.classList.toggle('locked', locked); b.classList.toggle('nomp', !locked && p.mp < s.mp);
       b.querySelector('.cd').style.height = locked ? '100%' : Math.max(0, p.skillCd[i] / s.cd * 100) + '%';
     }
     $('btnAuto').classList.toggle('on', G.auto);
+    $('btnRoll').querySelector('.cd').style.height = Math.max(0, p.rollCd / 1.5 * 100) + '%';
+    const ml = Missions.lines().slice(0, 4), box = $('msList'), key = ml.join('|');
+    if (box.dataset.k !== key) { box.dataset.k = key; box.textContent = ''; box.hidden = !ml.length; for (const t of ml) box.appendChild(el('span', null, t)); }
     // 공성 알림
     const s = G.war.siege, bar = $('siege');
     if (s) {
@@ -187,7 +229,7 @@ const UI = {
     } else bar.hidden = true;
     // 대화 안내
     const n = nearestNpc(), pr = $('prompt');
-    if (n && !UI.menuOpen && !G.paused) { pr.hidden = false; pr.textContent = n.name + ' — 대화 (F)'; UI.promptNpc = n; } else { pr.hidden = true; UI.promptNpc = null; }
+    if (n && !UI.menuOpen && !G.paused) { pr.hidden = false; pr.textContent = n.name + ' — ' + (n.verb || '대화') + ' (F)'; UI.promptNpc = n; } else { pr.hidden = true; UI.promptNpc = null; }
     if (UI.menuOpen) $('modalGold').textContent = p.gold + ' G';
   },
   update(dt) {
@@ -209,6 +251,10 @@ function drawMap(g, k, labels) {
   }
   g.fillStyle = '#d9b45a'; g.fillRect(VILLAGE.x * k - k, VILLAGE.y * k - k, 2 * k + 1, 2 * k + 1);
   if (labels) { g.fillStyle = '#e8e4da'; g.fillText(VILLAGE.name, VILLAGE.x * k, VILLAGE.y * k + 16); }
+  if (p && UI.started) {
+    const dot = (q, col) => { const x = q.x / TILE * k, y = q.y / TILE * k, r = Math.max(2, k); g.fillStyle = '#0b0a0e'; g.fillRect(x - r - 1, y - r - 1, r * 2 + 2, r * 2 + 2); g.fillStyle = col; g.fillRect(x - r, y - r, r * 2, r * 2); };
+    for (const q of Missions.targets()) dot(q, blink ? '#ffffff' : MS_COLOR);
+  }
   if (p) { const x = p.x / TILE * k, y = p.y / TILE * k; g.fillStyle = '#0b0a0e'; g.fillRect(x - 2 * k, y - 2 * k, 4 * k, 4 * k); g.fillStyle = blink ? '#ffffff' : '#ffd24a'; g.fillRect(x - k, y - k, 2 * k, 2 * k); }
 }
 
@@ -220,7 +266,7 @@ function bindInput() {
     let x = 0, y = 0;
     if (Keys.KeyA || Keys.ArrowLeft) x--; if (Keys.KeyD || Keys.ArrowRight) x++; if (Keys.KeyW || Keys.ArrowUp) y--; if (Keys.KeyS || Keys.ArrowDown) y++;
     if (UI.joy && UI.joy.active) { x = UI.joy.dx; y = UI.joy.dy; }
-    Input.mx = x; Input.my = y; Input.attack = !!(Keys.Space || Keys.KeyJ || UI.atkHeld);
+    Input.mx = x; Input.my = y; Input.attack = !!(Keys.Space || UI.atkHeld);
   };
   UI.setMove = setMove;
   addEventListener('keydown', e => {
@@ -232,7 +278,9 @@ function bindInput() {
     Keys[e.code] = true; setMove();
     if (G.paused) return;
     switch (e.code) {
-      case 'Digit1': useSkill(0); break; case 'Digit2': useSkill(1); break; case 'Digit3': useSkill(2); break;
+      case 'Digit1': useSkill(0); break; case 'Digit2': useSkill(1); break; case 'Digit3': useSkill(2); break; case 'Digit4': useSkill(3); break;
+      case 'ShiftLeft': case 'ShiftRight': case 'KeyK': doRoll(); break;
+      case 'KeyJ': UI.menuOpen === 'journal' ? UI.closeMenu() : UI.menu('journal'); break;
       case 'KeyQ': usePotion('hp'); break; case 'KeyE': usePotion('mp'); break;
       case 'KeyF': case 'Enter': if (UI.promptNpc) interact(UI.promptNpc); break;
       case 'KeyM': UI.menuOpen === 'map' ? UI.closeMenu() : UI.menu('map'); break;
@@ -270,10 +318,11 @@ function bindInput() {
   // 버튼
   const hold = (id, on, off) => { const b = $(id); b.addEventListener('pointerdown', e => { e.preventDefault(); initAudio(); on(); }); if (off) { b.addEventListener('pointerup', off); b.addEventListener('pointerleave', off); b.addEventListener('pointercancel', off); } };
   hold('btnAtk', () => { UI.atkHeld = true; setMove(); }, () => { UI.atkHeld = false; setMove(); });
-  [0, 1, 2].forEach(i => hold('sk' + i, () => useSkill(i)));
+  [0, 1, 2, 3].forEach(i => hold('sk' + i, () => useSkill(i)));
+  hold('btnRoll', () => doRoll());
   hold('btnHP', () => usePotion('hp')); hold('btnMP', () => usePotion('mp'));
   $('btnAuto').onclick = toggleAuto;
-  $('btnMap').onclick = () => UI.menu('map'); $('btnChar').onclick = () => UI.menu('char');
+  $('btnMap').onclick = () => UI.menu('map'); $('btnChar').onclick = () => UI.menu('char'); $('btnJournal').onclick = () => UI.menu('journal');
   $('btnMute').onclick = () => { Snd.muted = !Snd.muted; $('btnMute').textContent = Snd.muted ? '소리 켜기' : '소리 끄기'; };
   $('siege').onclick = () => UI.menu('map');
   $('mini').onclick = () => UI.menu('map');

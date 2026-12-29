@@ -103,7 +103,8 @@ function genWorld() {
   addDecor(19, 95, 'grave'); addDecor(20, 94, 'grave'); addDecor(22, 94, 'grave'); addDecor(18, 97, 'grave');
   addDecor(30, 94, 'anvil'); addDecor(33, 103, 'crate'); addDecor(33, 102, 'crate');
   World.tents = [{ x: 15, y: 102 }]; map[idx(15, 102)] = T.DECOR; map[idx(16, 102)] = T.DECOR;
-  World.npcSpots = { oswin: [21, 96], smith: [28, 94], merchant: [31, 103], captain: [18, 103], spawn: [24, 101] };
+  addDecor(20, 100, 'well'); addDecor(26, 104, 'signpost'); addDecor(26, 86, 'signpost'); addDecor(58, 86, 'signpost'); addDecor(47, 77, 'signpost');
+  World.npcSpots = { oswin: [21, 96], smith: [28, 94], merchant: [31, 103], captain: [18, 103], spawn: [24, 101], board: [27, 98] };
   // 5) 몬스터 출현 지점
   for (let gy = 4; gy < MAPH - 4; gy += 7) for (let gx = 4; gx < MAPW - 4; gx += 7) {
     const x = gx + (r() * 5 | 0), y = gy + (r() * 5 | 0);
@@ -120,6 +121,26 @@ function genWorld() {
   [[34, 108], [36, 96], [14, 108], [32, 88], [12, 90], [38, 104]].forEach(([x, y]) => {
     if (!SOLID.has(map[idx(x, y)])) World.spawns.push({ x, y, zone: 'home', type: 'wolf', lv: 1, unit: null, timer: 0 });
   });
+  // 6) 지역 지형물: 길·성·마을·출현 지점을 피해 드문드문 세운다 (사방이 트인 칸에만)
+  const LAND = { home: ['scarecrow', 'wagon', 'pillar'], south: ['gallows', 'pikes', 'wagon', 'skulls'], west: ['runestone', 'pillar', 'runestone'], north: ['icespike', 'statue', 'icespike'], east: ['trellis', 'statue', 'trellis'], ash: ['pillar', 'statue', 'skulls', 'pikes'] };
+  const taken = new Set(World.spawns.map(s => idx(s.x, s.y)));
+  for (let gy = 5; gy < MAPH - 5; gy += 8) for (let gx = 5; gx < MAPW - 5; gx += 8) {
+    const x = gx + (r() * 6 | 0), y = gy + (r() * 6 | 0), pick = r();
+    if (r() > 0.62 || Math.hypot(x - VILLAGE.x, y - VILLAGE.y) < 9) continue;
+    if (CASTLES.some(c => Math.abs(x - c.cx) < c.half + 6 && Math.abs(y - c.cy) < c.half + 6)) continue;
+    let open = true;
+    for (let oy = -2; oy <= 2 && open; oy++) for (let ox = -2; ox <= 2; ox++) { const k = idx(x + ox, y + oy), t = map[k]; if (t === T.DIRT || taken.has(k) || (Math.abs(ox) < 2 && Math.abs(oy) < 2 && SOLID.has(t))) { open = false; break; } }
+    if (!open) continue;
+    const set = LAND[zoneAt(x, y)]; addDecor(x, y, set[pick * set.length | 0]);
+  }
+}
+/* 막히지 않은 가장 가까운 칸 */
+function freeNear(tx, ty) {
+  for (let rad = 0; rad < 8; rad++) for (let oy = -rad; oy <= rad; oy++) for (let ox = -rad; ox <= rad; ox++) {
+    if (Math.max(Math.abs(ox), Math.abs(oy)) !== rad) continue;
+    const x = tx + ox, y = ty + oy; if (inMap(x, y) && !SOLID.has(World.map[idx(x, y)]) && !World.gateIdx[idx(x, y)] && World.map[idx(x, y)] !== T.FLOOR) return [x, y];
+  }
+  return [tx, ty];
 }
 function addDecor(x, y, spr, light) {
   World.decor.push({ x, y, spr });
@@ -193,6 +214,20 @@ function findPath(u, tx, ty) {
 }
 
 /* ───────── 지형 사전 렌더 ───────── */
+const BLEND = { [T.GRASS]: '#2c382b', [T.DIRT]: '#463c31', [T.ASH]: '#38383d', [T.SNOW]: '#8793a3', [T.SWAMP]: '#252f2c', [T.SCORCH]: '#372d28', [T.THORNFLOOR]: '#30272b' };
+/* 지역마다 다른 바닥 꾸밈 (밟고 지나갈 수 있다) */
+function groundDecal(g, gt, px, py, h, h2) {
+  if (h > 0.2) return;
+  const F = (c, x, y, w, hh) => { g.fillStyle = c; g.fillRect(px + x, py + y, w, hh); }, a = 2 + (h2 * 9 | 0), b = 3 + ((h2 * 97 % 1) * 8 | 0), k = h * 50 | 0;
+  switch (gt) {
+    case T.GRASS: if (k < 5) { F('#4a6a44', a, b, 1, 3); F('#3e5a3a', a + 2, b + 1, 1, 2); F('#567a4c', a + 1, b - 1, 1, 3); } else if (k < 7) { F('#3e5a3a', a, b + 1, 1, 2); F(k < 6 ? '#d8d0a0' : '#b8a0c8', a, b, 1, 1); } else { F('#262f25', a, b, 4, 2); F('#232b22', a + 1, b + 2, 2, 1); } break;
+    case T.SCORCH: if (k < 4) { F('#b8b0a0', a, b, 4, 1); F('#b8b0a0', a - 1, b - 1, 1, 1); F('#b8b0a0', a + 4, b + 1, 1, 1); } else if (k < 7) { F('#1e1714', a, b, 3, 1); F('#1e1714', a + 2, b + 1, 3, 1); F('#7a3418', a + 3, b, 1, 1); } else { F('#241c18', a, b, 5, 3); F('#2c221e', a + 1, b, 3, 1); } break;
+    case T.SWAMP: if (k < 5) { F('#141e26', a, b, 6, 3); F('#141e26', a + 1, b - 1, 4, 1); F('#2c4250', a + 1, b, 2, 1); } else if (k < 7) { F('#6fb04a', a, b, 2, 1); F('#3a5a30', a, b + 1, 1, 2); } else { F('#33463c', a, b, 1, 4); F('#33463c', a + 2, b + 1, 1, 3); } break;
+    case T.SNOW: if (k < 5) { F('#a4b0c0', a, b, 6, 2); F('#b4c0d0', a + 1, b - 1, 4, 1); } else if (k < 8) { F('#7c98b4', a, b, 5, 1); F('#9fc0d8', a + 1, b + 1, 3, 1); } else { F('#6a7686', a, b, 1, 1); F('#6a7686', a + 3, b + 2, 1, 1); } break;
+    case T.THORNFLOOR: if (k < 5) { F('#7a1c30', a, b, 1, 1); F('#b03a54', a + 3, b + 2, 1, 1); F('#7a1c30', a + 5, b, 1, 1); } else { F('#1e161a', a, b, 5, 1); F('#1e161a', a + 4, b + 1, 1, 3); F('#1e161a', a + 1, b - 2, 1, 2); } break;
+    case T.ASH: if (k < 4) { F('#4c4c53', a, b, 5, 2); F('#58585f', a + 1, b - 1, 3, 1); } else if (k < 8) { F('#26262a', a, b, 3, 1); F('#26262a', a + 2, b + 1, 1, 3); F('#26262a', a + 3, b + 3, 3, 1); } else { F('#bdb7a6', a, b, 3, 2); F('#0f0d12', a, b, 1, 1); F('#0f0d12', a + 2, b, 1, 1); } break;
+  }
+}
 function renderWorld() {
   const W = MAPW * TILE, H = MAPH * TILE;
   const gc = World.groundCv = mk(W, H), oc = World.overCv = mk(W, H);
@@ -204,8 +239,17 @@ function renderWorld() {
     if (t === T.WALL) { const below = inMap(x, y + 1) ? map[idx(x, y + 1)] : T.WALL; g.drawImage(GFX.tiles[T.WALL][below === T.WALL ? 0 : 1], px, py); continue; }
     if (t === T.WATER) { g.drawImage(GFX.tiles[T.WATER][v], px, py); continue; }
     g.drawImage(GFX.tiles[gt][v], px, py);
+    if (BLEND[gt]) {
+      // 이웃 바닥이 다르면 경계에 이웃 색을 흩뿌려 지역과 길의 경계를 부드럽게 한다
+      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([ox, oy], d) => {
+        if (!inMap(x + ox, y + oy)) return; const nt = ground[idx(x + ox, y + oy)]; if (nt === gt || !BLEND[nt]) return;
+        g.fillStyle = BLEND[nt];
+        for (let i = 0; i < 9; i++) { const a = hash2(x * 16 + i, y * 16 + d, 31) * 16 | 0, b = hash2(x * 16 + i, y * 16 + d, 37) * 4.5 | 0; g.fillRect(px + (ox ? (ox > 0 ? 15 - b : b) : a), py + (oy ? (oy > 0 ? 15 - b : b) : a), b < 2 ? 2 : 1, 1); }
+      });
+      if (t === gt) groundDecal(g, gt, px, py, hash2(x, y, 41), hash2(x, y, 43));
+    }
   }
-  // 길 가장자리 부드럽게: 흙길 옆 타일에 얼룩
+  // 장애물과 지형물 아래 그림자
   // 장애물(아래→위 순서로 그려 겹침 처리)
   for (let y = 0; y < MAPH; y++) for (let x = 0; x < MAPW; x++) {
     const t = map[idx(x, y)], v = (hash2(x, y, 11) * 2) | 0, px = x * TILE, py = y * TILE;
@@ -215,7 +259,13 @@ function renderWorld() {
     else if (t === T.DEADTREE) { g.drawImage(S.dead[0], 0, 14, 24, 14, px - 4, py, 24, 14); o.drawImage(S.dead[0], 0, 0, 24, 14, px - 4, py - 14, 24, 14); }
     else if (t === T.THORN) { g.drawImage(S.thorn[v], px, py - 2); }
   }
-  for (const d of World.decor) g.drawImage(S[d.spr], d.x * TILE, d.y * TILE);
+  // 소품과 지형물: 밑동은 바닥에, 한 칸 위로 솟은 부분은 덮개 층에 그려 캐릭터를 가린다
+  for (const d of World.decor) {
+    const sp = S[d.spr], dx = d.x * TILE + 8 - (sp.width >> 1), dy = d.y * TILE + 16 - sp.height, top = Math.max(0, sp.height - 18);
+    if (sp.height > 16) { g.fillStyle = 'rgba(0,0,0,0.3)'; g.fillRect(dx + 1, d.y * TILE + 14, sp.width - 2, 2); }
+    g.drawImage(sp, 0, top, sp.width, sp.height - top, dx, dy + top, sp.width, sp.height - top);
+    if (top) o.drawImage(sp, 0, 0, sp.width, top, dx, dy, sp.width, top);
+  }
   for (const h of World.houses) {
     g.drawImage(S.house, 0, 26, 48, 22, h.x * TILE, h.y * TILE + 10, 48, 22);
     o.drawImage(S.house, 0, 0, 48, 26, h.x * TILE, h.y * TILE - 16, 48, 26);

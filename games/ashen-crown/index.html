@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>잿빛 왕관</title>
-<meta name="claude:search" content="잿빛 왕관은 브라우저에서 바로 하는 2D 픽셀 중세 액션 RPG 게임이다. 세 직업 중 하나를 골라 몬스터를 사냥하고, 성문을 부수고 성주를 쓰러뜨려 다섯 성을 차지한 뒤 경쟁 길드의 공성을 막는다. 횃불이 비추는 어두운 탑다운 화면에 재가 내리는 다크 판타지 분위기이며, 레트로 MMORPG풍 공성전·영지 점령 게임이다.">
+<meta name="claude:search" content="잿빛 왕관은 브라우저에서 바로 하는 2D 픽셀 중세 액션 RPG 게임이다. 세 직업 중 하나를 골라 몬스터를 사냥하고, 성문을 부수고 성주를 쓰러뜨려 다섯 성을 차지한 뒤 경쟁 길드의 공성을 막는다. 구르기 회피와 3연격으로 싸우고, 현상금 게시판 임무와 마을 사람들의 이야기 임무, 흩어진 일지를 따라가면 세 가지 결말에 닿는다. 횃불이 비추는 어두운 탑다운 화면에 재가 내리는 다크 판타지 분위기이며, 레트로 MMORPG풍 공성전·영지 점령 게임이다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Song+Myung&display=swap">
 <link rel="stylesheet" href="css/game.css">
@@ -24,6 +24,7 @@
         <li>성문을 부수고, 성주를 베고, 깃발을 꺾으면 그 성은 그대의 것</li>
         <li>성을 가지면 세금이 들어오고, 다른 길드가 공성을 걸어 온다</li>
         <li>네 성을 모두 차지하면 왕도의 봉인이 풀린다</li>
+        <li>게시판 임무와 마을 사람들의 사연, 흩어진 일지 여덟 장이 세 번째 결말을 연다</li>
       </ul>
     </div>
     <div class="pick">
@@ -42,6 +43,7 @@
       <div class="bar mp"><i id="mpBar"></i><span id="mpTxt"></span></div>
       <div class="bar xp"><i id="xpBar"></i></div>
       <div id="quest"><b id="qTitle"></b><span id="qBody"></span></div>
+      <div id="msList" hidden></div>
     </div>
 
     <div id="topright">
@@ -49,6 +51,7 @@
       <div id="gold" class="panel"></div>
       <div class="menus">
         <button id="btnMap" class="btn">지도 M</button>
+        <button id="btnJournal" class="btn">임무 J</button>
         <button id="btnChar" class="btn">정보 C</button>
         <button id="btnMute" class="btn">소리 끄기</button>
       </div>
@@ -63,9 +66,11 @@
       <button id="btnAuto" class="act small">자동<kbd>R</kbd></button>
       <button id="btnHP" class="act small pot hp"><b id="potHP">0</b>체력<kbd>Q</kbd></button>
       <button id="btnMP" class="act small pot mp"><b id="potMP">0</b>마나<kbd>E</kbd></button>
+      <button id="btnRoll" class="act small roll">구르기<kbd>Shift</kbd><i class="cd"></i></button>
       <button id="sk0" class="act skill"><span class="nm"></span><kbd>1</kbd><i class="cd"></i></button>
       <button id="sk1" class="act skill"><span class="nm"></span><kbd>2</kbd><i class="cd"></i></button>
       <button id="sk2" class="act skill"><span class="nm"></span><kbd>3</kbd><i class="cd"></i></button>
+      <button id="sk3" class="act skill"><span class="nm"></span><kbd>4</kbd><i class="cd"></i></button>
       <button id="btnAtk" class="act attack">공격<kbd>Space</kbd></button>
     </div>
     <div id="joy" hidden><i id="joyKnob"></i></div>
@@ -88,14 +93,16 @@
   </div>
 
   <!-- 이야기 / 사망 -->
-  <div id="story" hidden><div id="storyBody"></div><button id="storyNext" class="btn big">다음</button></div>
+  <div id="story" hidden><canvas id="storyBg" hidden></canvas><h2 id="storyTitle" hidden></h2><div id="storyBody"></div><button id="storyNext" class="btn big">다음</button></div>
   <div id="death" hidden><h2>쓰러졌다</h2><p><span id="deathT">4</span>초 뒤 거점에서 깨어난다</p></div>
 </div>
 
 <script src="js/data.js"></script>
 <script src="js/gfx.js"></script>
+<script src="js/scenes.js"></script>
 <script src="js/world.js"></script>
 <script src="js/game.js"></script>
+<script src="js/missions.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/main.js"></script>
 </body>

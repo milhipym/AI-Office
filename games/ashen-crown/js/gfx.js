@@ -165,15 +165,42 @@ function genObstacles() {
   const rub = mk(48, 16), rg = rub.getContext('2d');
   for (let i = 0; i < 16; i++) { rg.fillStyle = ['#3d2c20', '#2a1e16', '#5a5c66'][r() * 3 | 0]; rg.fillRect(r() * 44 | 0, 6 + r() * 8 | 0, 2 + r() * 4 | 0, 2); }
   S.rubble = rub;
+  // ── 지역 지형물 (바닥 한 칸을 차지하고, 위쪽은 캐릭터를 가린다)
+  const prop = (w, h, fn) => { const c = mk(w, h); fn(c.getContext('2d')); return outline(c, '#0e0b0c'); };
+  const F = (g, col, x, y, w, h) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
+  S.statue = prop(16, 30, g => { F(g, '#4a4c55', 2, 24, 12, 6); F(g, '#5c5e68', 2, 24, 12, 1); F(g, '#6a6c77', 5, 8, 6, 16); F(g, '#55575f', 9, 8, 2, 16); F(g, '#6a6c77', 3, 10, 2, 8); F(g, '#6a6c77', 11, 10, 2, 5); F(g, '#7b7d88', 5, 8, 6, 1); F(g, '#3f4149', 6, 5, 3, 3); F(g, '#3a3c44', 7, 14, 1, 6); });
+  S.pillar = prop(14, 28, g => { F(g, '#4a4c55', 1, 24, 12, 4); F(g, '#62646e', 3, 6, 8, 18); F(g, '#50525b', 9, 6, 2, 18); F(g, '#42444c', 5, 6, 1, 18); F(g, '#6f717c', 2, 4, 9, 2); g.clearRect(8, 4, 4, 5); g.clearRect(10, 9, 1, 2); });
+  S.wagon = prop(28, 18, g => { F(g, '#4a3826', 2, 6, 22, 6); F(g, '#3a2c1e', 2, 11, 22, 1); F(g, '#5a4630', 2, 6, 22, 1); F(g, '#3a2c1e', 8, 6, 1, 6); F(g, '#3a2c1e', 16, 6, 1, 6); F(g, '#2a2018', 23, 3, 4, 2); disc(g, 7, 13, 4, '#2a2018'); disc(g, 7, 13, 2, '#5a4630'); F(g, '#2a2018', 17, 14, 8, 2); F(g, '#6a543a', 4, 2, 9, 4); F(g, '#8a7a5a', 4, 2, 9, 1); });
+  S.gallows = prop(20, 30, g => { F(g, '#3a2c1e', 3, 3, 2, 26); F(g, '#3a2c1e', 3, 3, 14, 2); F(g, '#2a2018', 5, 5, 4, 1); F(g, '#2a2018', 6, 6, 2, 1); F(g, '#8a7a5a', 14, 5, 1, 8); F(g, '#8a7a5a', 13, 13, 3, 3); g.clearRect(14, 14, 1, 1); F(g, '#2a2018', 0, 28, 9, 2); });
+  S.pikes = prop(18, 28, g => { F(g, '#4a3826', 4, 4, 1, 24); F(g, '#4a3826', 12, 8, 1, 20); F(g, '#c8ccd6', 4, 1, 1, 3); F(g, '#c8ccd6', 12, 5, 1, 3); F(g, '#6a1a22', 5, 5, 5, 5); F(g, '#4a1218', 5, 9, 2, 2); F(g, '#4a1218', 8, 9, 2, 3); F(g, '#cfc9b8', 11, 10, 3, 3); F(g, '#0f0d12', 12, 11, 1, 1); });
+  S.runestone = prop(14, 24, g => { F(g, '#3a4440', 3, 4, 8, 20); F(g, '#2c3532', 9, 5, 2, 19); F(g, '#465350', 4, 3, 6, 1); F(g, '#465350', 5, 2, 4, 1); F(g, '#9be36a', 6, 8, 1, 6); F(g, '#9be36a', 5, 9, 3, 1); F(g, '#9be36a', 7, 15, 1, 3); F(g, '#6fb04a', 5, 13, 1, 1); F(g, '#1e2624', 2, 22, 10, 2); });
+  S.icespike = prop(16, 26, g => { for (let y = 0; y < 24; y++) { const w = Math.max(1, Math.round(y * 0.25)); F(g, y % 3 ? '#9fc8e6' : '#cfe6f6', 8 - w, 2 + y, w * 2, 1); } F(g, '#ffffff', 7, 4, 1, 10); F(g, '#6f9cc0', 9, 10, 2, 14); for (let y = 0; y < 10; y++) { const w = Math.max(1, Math.round(y * 0.2)); F(g, '#b8d8ee', 13 - w, 15 + y, w * 2, 1); } });
+  S.trellis = prop(20, 28, g => { F(g, '#2a1c20', 2, 8, 2, 20); F(g, '#2a1c20', 16, 8, 2, 20); for (let x = 0; x < 16; x++) { const y = Math.round(8 - Math.sin(x / 15 * Math.PI) * 6); F(g, '#2a1c20', 2 + x, y, 1, 2); } for (let i = 0; i < 12; i++) F(g, i % 3 ? '#7a1c30' : '#c23a58', 1 + (r() * 17 | 0), 2 + (r() * 22 | 0), 2, 2); for (let i = 0; i < 8; i++) F(g, '#2f4a34', 1 + (r() * 17 | 0), 3 + (r() * 20 | 0), 2, 1); });
+  S.scarecrow = prop(18, 28, g => { F(g, '#3a2c1e', 8, 6, 2, 22); F(g, '#3a2c1e', 1, 11, 16, 2); F(g, '#5a4a36', 5, 10, 8, 9); F(g, '#4a3c2c', 5, 17, 8, 2); F(g, '#8a7a5a', 6, 3, 6, 6); F(g, '#0f0d12', 7, 5, 1, 1); F(g, '#0f0d12', 10, 5, 1, 1); F(g, '#2a2018', 4, 2, 10, 2); F(g, '#2a2018', 6, 0, 6, 2); F(g, '#8a7a5a', 0, 12, 2, 3); F(g, '#8a7a5a', 16, 12, 2, 3); });
+  S.skulls = prop(16, 14, g => { disc(g, 5, 9, 3, '#cfc9b8'); disc(g, 11, 10, 3, '#bdb7a6'); disc(g, 8, 5, 3, '#d8d2c2'); F(g, '#0f0d12', 7, 5, 1, 1); F(g, '#0f0d12', 9, 5, 1, 1); F(g, '#0f0d12', 4, 9, 1, 1); F(g, '#0f0d12', 11, 10, 1, 1); F(g, '#2a2c30', 1, 12, 14, 2); });
+  S.well = prop(18, 22, g => { F(g, '#3a2c1e', 2, 2, 2, 14); F(g, '#3a2c1e', 14, 2, 2, 14); F(g, '#4a3826', 1, 1, 16, 2); F(g, '#8a7a5a', 8, 3, 1, 6); F(g, '#5a5c66', 2, 12, 14, 9); F(g, '#6a6c77', 2, 12, 14, 2); F(g, '#0d1218', 4, 13, 10, 1); F(g, '#42444c', 6, 15, 1, 6); F(g, '#42444c', 11, 15, 1, 6); F(g, '#42444c', 2, 17, 14, 1); });
+  S.signpost = prop(16, 22, g => { F(g, '#3a2c1e', 7, 4, 2, 18); F(g, '#6a543a', 2, 5, 12, 4); F(g, '#4a3826', 2, 8, 12, 1); F(g, '#6a543a', 3, 11, 10, 3); F(g, '#2a2018', 4, 6, 6, 1); F(g, '#2a2018', 5, 12, 5, 1); });
+  // 게시판, 일지 쪽지
+  S.board = staticSprite(prop(26, 26, g => { F(g, '#3a2c1e', 3, 4, 2, 22); F(g, '#3a2c1e', 21, 4, 2, 22); F(g, '#5a4630', 1, 3, 24, 15); F(g, '#4a3826', 1, 16, 24, 2); F(g, '#2a2018', 0, 1, 26, 3); F(g, '#e0d6b8', 4, 6, 6, 7); F(g, '#cfc5a6', 12, 5, 5, 6); F(g, '#e0d6b8', 18, 7, 5, 8); F(g, '#8a1f27', 6, 6, 2, 2); F(g, '#8a1f27', 14, 5, 1, 1); F(g, '#6a6050', 5, 9, 4, 1); F(g, '#6a6050', 5, 11, 3, 1); F(g, '#6a6050', 19, 10, 3, 1); F(g, '#6a6050', 13, 8, 3, 1); }), 13, 25);
+  S.page = staticSprite(prop(12, 12, g => { F(g, '#e8dfc4', 2, 2, 8, 9); F(g, '#cfc5a6', 2, 10, 8, 1); F(g, '#cfc5a6', 9, 2, 1, 9); F(g, '#6a6050', 4, 4, 4, 1); F(g, '#6a6050', 4, 6, 5, 1); F(g, '#6a6050', 4, 8, 3, 1); F(g, '#8a1f27', 7, 8, 2, 2); }), 6, 11);
 }
 
-/* ───────── 인간형 캐릭터 (24×24, 오른쪽 보기, 4프레임: 대기/걷기A/걷기B/공격) ───────── */
+/* 기울인 사본: 맞았을 때 뒤로 젖혀지는 프레임 */
+function leanFrame(src, feetY) {
+  const c = mk(src.width, src.height), g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+  g.setTransform(1, 0, 0.17, 1, -0.17 * feetY, 0); g.drawImage(src, 0, 0); return c;
+}
+/* 한 장짜리 그림을 유닛 스프라이트로 */
+function staticSprite(c, ax, ay) { return { frames: [c, c, c, c, c, c, c], ax, ay, w: c.width, h: c.height }; }
+
+/* ───────── 인간형 캐릭터 (24×24, 오른쪽 보기)
+   프레임: 0 대기 · 1 걷기A · 2 걷기B · 3 내려치기 · 4 치켜들기 · 5 시전 · 6 피격 ───────── */
 function humanoid(o) {
   const frames = [];
-  for (let f = 0; f < 4; f++) {
+  for (let f = 0; f < 6; f++) {
     const c = mk(24, 24), g = c.getContext('2d');
     const R = (x, y, w, h, col) => { if (!col) return; g.fillStyle = col; g.fillRect(x, y, w, h); };
-    const b = f === 1 ? -1 : 0;
+    const b = (f === 1 || f === 5) ? -1 : 0;
     const dk = shade(o.armor, 0.68), lt = shade(o.armor, 1.25);
     const blade = '#d3d9e4', wood = '#6a4a2a';
     if (o.cape) { R(6, 10 + b, 3, 9, o.cape); R(5, 13 + b, 2, 6, shade(o.cape, 0.75)); }
@@ -201,7 +228,27 @@ function humanoid(o) {
       default: R(9, 3 + b, 6, 2, o.hair); R(8, 4 + b, 2, 4, o.hair); R(13, 3 + b, 2, 1, shade(o.hair, 1.3));
     }
     // 앞팔 + 무기
-    if (f !== 3) {
+    if (f === 4) {                       // 치켜들기: 무기를 머리 위로
+      R(15, 8, 2, 4, o.armor); R(16, 7, 1, 1, o.skin);
+      switch (o.weapon) {
+        case 'sword': R(17, 0, 1, 7, blade); R(16, 7, 3, 1, '#8a6a3a'); break;
+        case 'axe': R(17, 0, 1, 9, wood); R(18, 0, 3, 4, '#b8bec8'); R(20, 1, 1, 2, '#e0e4ec'); break;
+        case 'spear': R(7, 8, 13, 1, wood); R(20, 7, 3, 3, blade); break;
+        case 'staff': R(17, 3, 1, 17, '#4a3628'); R(16, 0, 3, 3, o.orb || o.trim); R(17, 1, 1, 1, '#ffffff'); break;
+        case 'xbow': R(15, 12, 6, 1, wood); R(20, 9, 1, 7, '#8a8c96'); R(16, 11, 4, 1, '#d9c9a0'); break;
+        case 'claw': R(16, 5, 2, 2, '#d8d0c0'); break;
+      }
+    } else if (f === 5) {                // 시전: 팔을 뻗어 올림
+      R(15, 8 + b, 3, 3, o.armor); R(18, 8 + b, 1, 2, o.skin);
+      switch (o.weapon) {
+        case 'sword': R(19, 0, 1, 9, blade); R(18, 9, 3, 1, '#8a6a3a'); R(19, 0, 1, 2, '#ffffff'); break;
+        case 'axe': R(19, 1, 1, 11, wood); R(20, 1, 3, 5, '#b8bec8'); break;
+        case 'spear': R(19, 0, 1, 21, wood); R(18, 0, 3, 2, blade); break;
+        case 'staff': R(19, 3, 1, 17, '#4a3628'); R(18, 0, 3, 3, '#ffffff'); R(17, 1, 5, 1, o.orb || o.trim); R(19, 0, 1, 4, o.orb || o.trim); break;
+        case 'xbow': R(17, 9, 6, 1, wood); R(22, 6, 1, 7, '#8a8c96'); break;
+        case 'claw': R(19, 7, 2, 1, '#d8d0c0'); break;
+      }
+    } else if (f !== 3) {
       R(15, 11 + b, 2, 4, o.armor); R(16, 14 + b, 1, 1, o.skin);
       switch (o.weapon) {
         case 'sword': R(18, 5 + b, 1, 9, blade); R(17, 13 + b, 3, 1, '#8a6a3a'); R(18, 14 + b, 1, 1, wood); break;
@@ -224,6 +271,7 @@ function humanoid(o) {
     }
     frames.push(outline(c));
   }
+  frames.push(leanFrame(frames[0], 22));
   return { frames, ax: 12, ay: 22, w: 24, h: 24 };
 }
 
@@ -243,6 +291,9 @@ function beast(body, belly, eye) {
     R(5, 11, 2, 3 - a, shade(body, 0.75)); R(8, 11, 2, 3 - d, shade(body, 0.75)); R(12, 11, 2, 3 - d, shade(body, 0.75)); R(15, 11, 2, 3 - a, shade(body, 0.75));
     frames.push(outline(c));
   }
+  // 4·5 웅크리기(덮치기 직전), 6 피격
+  const crouch = mk(24, 16), cg = crouch.getContext('2d'); cg.imageSmoothingEnabled = false; cg.drawImage(frames[0], 0, 0, 24, 16, -1, 2, 24, 14);
+  frames.push(crouch, crouch, leanFrame(frames[0], 14));
   return { frames, ax: 11, ay: 14, w: 24, h: 16 };
 }
 
