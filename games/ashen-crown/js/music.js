@@ -1,9 +1,26 @@
 /* 잿빛 왕관 — 배경음악
-   음원 파일 없이 Web Audio로 그때그때 연주한다.
+   1) music/ 폴더의 음원(OpenAssets, CC0)을 받아서 튼다. 출처는 music/CREDITS.txt
+   2) 음원을 받지 못하면(파일을 직접 연 경우 등) 아래 악보를 Web Audio로 직접 연주한다.
+   지역·상황이 바뀌면 곡이 서서히 바뀐다. */
+/* a·b: 곡 앞뒤의 무음을 뺀 재생 구간(초)  gain: 곡마다 다른 녹음 음량을 같은 크기로 맞추는 값 */
+const TRACKS = {
+  chronicle: { file: 'music/chronicle.mp3', a: 0.44, b: 151.6, gain: 0.34 },
+  home:      { file: 'music/home.mp3',      a: 0.09, b: 60.07, gain: 0.108 },
+  south:     { file: 'music/south.mp3',     a: 0.15, b: 59.49, gain: 0.108 },
+  west:      { file: 'music/west.mp3',      a: 0.14, b: 60.03, gain: 0.108 },
+  north:     { file: 'music/north.mp3',     a: 0.77, b: 58.13, gain: 0.108 },
+  east:      { file: 'music/east.mp3',      a: 0.08, b: 60.01, gain: 0.15 },
+  ash:       { file: 'music/ash.mp3',       a: 0.11, b: 59.82, gain: 0.138 },
+  battle:    { file: 'music/battle.mp3',    a: 0.64, b: 59.88, gain: 0.138 },
+  boss:      { file: 'music/boss.mp3',      a: 0.08, b: 60.27, gain: 0.132 }
+};
+const XFADE = 1.4;      // 곡 끝과 처음을 겹쳐 잇는 시간(초)
+
+/* 예비 악보.
    곡은 "음계의 몇 번째 음인가"로 적은 문자열이다. 한 글자 = 8분음표.
      숫자 0~9 : 음계의 음(0 = 으뜸음, 7 = 한 옥타브 위)   a : 으뜸음 바로 아래 음
      -        : 앞 음을 이어서                              . : 쉼
-   지역·상황이 바뀌면 곡이 서서히 바뀐다. */
+   */
 const SCALES = {
   minor:    [0, 2, 3, 5, 7, 8, 10],
   dorian:   [0, 2, 3, 5, 7, 9, 10],
@@ -59,12 +76,13 @@ const SONGS = {
 SONGS.boss = Object.assign({}, SONGS.battle, { bpm: 150, root: 65, form: 'ABAB' });   // 성주전: 같은 곡을 더 높고 빠르게
 
 const Music = {
-  on: true, cur: null, want: null, wantT: 0, swapAt: 0, step: 0, nextT: 0, bus: null, wet: null, noise: null, level: 0.22,   // 효과음보다 조금 낮게 깔린다
+  on: true, cur: null, want: null, wantT: 0, startAt: 0, step: 0, nextT: 0, bus: null, wet: null, comp: null, noise: null, level: 0.22,   // 효과음보다 조금 낮게 깔린다
+  buffers: {}, loading: {}, failed: {}, voices: [], live: null, synthOn: false, prev: null,
   init() {
     const ac = Snd.ctx; if (!ac || this.bus) return;
-    const comp = ac.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 4; comp.connect(ac.destination);
+    const comp = ac.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 4; comp.connect(ac.destination); this.comp = comp;
     this.bus = ac.createGain(); this.bus.gain.value = 0; this.bus.connect(comp);
-    // 짧은 메아리 — 돌벽에 울리는 느낌
+    // 짧은 메아리 — 돌벽에 울리는 느낌 (직접 연주할 때만 쓴다)
     const dl = ac.createDelay(1), fb = ac.createGain(), lp = ac.createBiquadFilter(); this.wet = ac.createGain();
     dl.delayTime.value = 0.31; fb.gain.value = 0.3; lp.type = 'lowpass'; lp.frequency.value = 2000; this.wet.gain.value = 0.26;
     this.wet.connect(dl); dl.connect(lp); lp.connect(fb); fb.connect(dl); lp.connect(this.bus);
@@ -82,22 +100,55 @@ const Music = {
     }
     return zoneAt(Math.floor(p.x / TILE), Math.floor(p.y / TILE));
   },
-  /* 매 프레임 호출: 곡 고르기, 바꾸기, 조금 앞의 음을 미리 예약 */
+  /* 나고 있는 소리를 줄여서 끈다 */
+  hush(now, tc) {
+    this.bus.gain.cancelScheduledValues(now); this.bus.gain.setTargetAtTime(0, now, tc); this.synthOn = false;
+    for (const v of this.voices) { v.g.gain.cancelScheduledValues(now); v.g.gain.setTargetAtTime(0, now, tc); try { v.src.stop(now + tc * 6); } catch (e) {} }
+    this.voices = []; this.live = null;
+  },
+  /* 음원을 받아 풀어 둔다. 실패하면 그 곡은 직접 연주로 넘어간다 */
+  load(k) {
+    if (this.loading[k]) return; this.loading[k] = true; const ac = Snd.ctx;
+    fetch(TRACKS[k].file).then(r => { if (!r.ok) throw new Error('http ' + r.status); return r.arrayBuffer(); })
+      .then(ab => new Promise((ok, no) => ac.decodeAudioData(ab, ok, no)))
+      .then(buf => { this.buffers[k] = buf; for (const o of Object.keys(this.buffers)) if (o !== k && o !== this.cur && o !== this.prev) delete this.buffers[o]; })   // 풀어 둔 소리는 용량이 크다 → 최근 곡만 남긴다
+      .catch(() => { this.failed[k] = true; })
+      .then(() => { this.loading[k] = false; });
+  },
+  /* 음원 한 바퀴를 건다. 끝나기 조금 전에 다음 바퀴를 겹쳐 걸어 이음매를 감춘다 */
+  spin(k, buf, now) {
+    const ac = Snd.ctx, T = TRACKS[k], first = !this.live, a = T.a, b = Math.min(T.b, buf.duration - 0.02), vol = T.gain;
+    const t0 = Math.max(now + 0.03, first ? this.startAt : this.live.end - XFADE), end = t0 + (b - a);
+    const src = ac.createBufferSource(), g = ac.createGain(); src.buffer = buf; src.connect(g); g.connect(this.comp);
+    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol, t0 + (first ? 0.9 : XFADE));
+    g.gain.setValueAtTime(vol, end - XFADE); g.gain.linearRampToValueAtTime(0, end);
+    src.start(t0, a, b - a + 0.05);
+    const v = { src, g }; this.voices.push(v); src.onended = () => { const i = this.voices.indexOf(v); if (i >= 0) this.voices.splice(i, 1); };
+    this.live = { end };
+  },
+  /* 매 프레임 호출: 곡 고르기, 바꾸기, 조금 앞의 소리를 미리 예약 */
   tick(dt) {
     const ac = Snd.ctx; if (!ac) return; if (!this.bus) this.init();
     const now = ac.currentTime, on = this.on && !Snd.muted && ac.state === 'running';
-    if (!on) { if (this.cur) { this.bus.gain.setTargetAtTime(0, now, 0.08); this.cur = null; } return; }
+    if (!on) { if (this.cur) { this.hush(now, 0.08); this.cur = null; this.want = null; } return; }
     const w = this.pick();
     if (w !== this.want) { this.want = w; this.wantT = 0; } else this.wantT += dt;
     // 경계를 오갈 때 곡이 깜빡이지 않도록 잠시 머문 뒤에 바꾼다 (전투는 바로)
     const hold = !this.cur ? 0 : (w === 'battle' || w === 'boss' || w === 'chronicle') ? 0.25 : 1.6;
-    if (w !== this.cur && this.wantT >= hold && !this.swapAt) { this.swapAt = now + (this.cur ? 0.9 : 0.02); this.bus.gain.setTargetAtTime(0, now, 0.22); }
-    if (this.swapAt && now >= this.swapAt) {
-      this.swapAt = 0; this.cur = this.want; this.step = 0; this.nextT = now + 0.08;
-      this.bus.gain.cancelScheduledValues(now); this.bus.gain.setTargetAtTime(this.level * SONGS[this.cur].vol, now, 0.5);
+    if (w !== this.cur && this.wantT >= hold) {
+      const had = !!this.cur; if (had) this.hush(now, 0.3);
+      this.prev = this.cur; this.cur = w; this.startAt = now + (had ? 0.9 : 0.05); this.step = 0; this.nextT = this.startAt;
     }
     if (!this.cur) return;
-    const S = SONGS[this.cur], sd = 30 / S.bpm;
+    const k = this.cur;
+    if (TRACKS[k] && !this.failed[k]) {                          // 음원
+      const buf = this.buffers[k]; if (!buf) { this.load(k); return; }
+      if (!this.live || now > this.live.end - XFADE - 0.25) this.spin(k, buf, now);
+      return;
+    }
+    if (now < this.startAt - 0.3) return;                        // 직접 연주
+    const S = SONGS[k], sd = 30 / S.bpm;
+    if (!this.synthOn) { this.synthOn = true; this.bus.gain.cancelScheduledValues(now); this.bus.gain.setTargetAtTime(this.level * S.vol, Math.max(now, this.startAt), 0.4); }
     if (this.nextT < now - 0.2) this.nextT = now + 0.06;         // 탭이 숨겨졌다 돌아온 경우
     while (this.nextT < now + 0.3) { this.play(S, this.step, this.nextT, sd); this.nextT += sd; this.step++; }
   },

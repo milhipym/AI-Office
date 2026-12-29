@@ -1,0 +1,70 @@
+잿빛 왕관 — 배경음악 출처
+
+이 폴더의 음원은 OpenAssets(https://openvfx.ai/assets/)에서 받은 파일이며,
+배포처가 CC0 1.0(퍼블릭 도메인)으로 공개한 것이다. 출처 표기는 의무가 아니다.
+배포처 설명에 따르면 음악은 AI 음악 도구로 생성한 뒤 후처리한 것이다.
+받은 날: 2026-12-29, 형식: 배포처의 compact 변환본(MP3 64kbps), 파일은 수정하지 않았다.
+
+chronicle.mp3  — 시작 화면·이야기 장면
+  원제: Castle title theme
+  ID: fantasy-music/castle-title-theme
+  페이지: https://openvfx.ai/assets/fantasy-music/#castle-title-theme
+  크기: 1227212 bytes
+  sha256: e827124df8f7ccab1618ff8ffe68c6e042843a742156a79350700b4780d483f3
+
+home.mp3  — 까마귀 둥지·들판
+  원제: Misty Moorland Wanderer
+  ID: wave14-music-orchestral-exploration/w14-misty-moorland-wanderer
+  페이지: https://openvfx.ai/assets/orchestral-overworld-skyship-and-kingdom/#w14-misty-moorland-wanderer
+  크기: 500012 bytes
+  sha256: 8520be750d00c2bc816f253483f46f55d0f0e2a951de476d4f3b23feb1a68b36
+
+south.mp3  — 잿불 황무지
+  원제: Viking Fjord War Drums
+  ID: music-strategy-historical/viking-fjord-war-drums
+  페이지: https://openvfx.ai/assets/strategy-and-historical-music/#viking-fjord-war-drums
+  크기: 489356 bytes
+  sha256: f2101c7cef799926389b652296555c0240166539172d73d73e80d9348c597449
+
+west.mp3  — 검은 늪
+  원제: Haunted Mansion Foyer
+  ID: music-horror-stealth/haunted-mansion-foyer
+  페이지: https://openvfx.ai/assets/horror-and-stealth-music/#haunted-mansion-foyer
+  크기: 501452 bytes
+  sha256: ef2e067e379c3197c57989a67aea3c1950567a5e500f054036fb311bc9f00316
+
+north.mp3  — 서리 고원
+  원제: Crystal Glacier Crossing
+  ID: wave14-music-orchestral-exploration/w14-crystal-glacier-crossing
+  페이지: https://openvfx.ai/assets/orchestral-overworld-skyship-and-kingdom/#w14-crystal-glacier-crossing
+  크기: 481868 bytes
+  sha256: 95b8c744bdb37872207475bea5854606a1ab9e05085274da9fa1965ac0a6d91b
+
+east.mp3  — 가시 숲
+  원제: Vampire Count Waltz Macabre
+  ID: wave14-music-dark-dungeon-boss/w14-vampire-count-waltz-macabre
+  페이지: https://openvfx.ai/assets/dark-dungeon-delves-gothic-catacombs-and-boss/#w14-vampire-count-waltz-macabre
+  크기: 481292 bytes
+  sha256: 666abadaba43ca5db0c2a448e775066ec80e6e0963c65267212ae7c149882e75
+
+ash.mp3  — 왕도 주변
+  원제: Eclipse Citadel March
+  ID: wave14-music-dark-dungeon-boss/w14-eclipse-citadel-march
+  페이지: https://openvfx.ai/assets/dark-dungeon-delves-gothic-catacombs-and-boss/#w14-eclipse-citadel-march
+  크기: 482156 bytes
+  sha256: 174bfe745a9bfe6122b9f566d2f2ced1d0b4ba4f72534c114ec420a1245df865
+
+battle.mp3  — 공성·적의 성 안
+  원제: Standard RPG Battle
+  ID: music-fantasy-rpg/standard-battle
+  페이지: https://openvfx.ai/assets/fantasy-rpg-music/#standard-battle
+  크기: 479276 bytes
+  sha256: bf77522ab509acb345e11d4e351f38eff6fa34fcd0b53900bab08957ce4f60f7
+
+boss.mp3  — 성주전
+  원제: Dark Dragon Final Boss
+  ID: music-fantasy-rpg/dark-dragon-final-boss
+  페이지: https://openvfx.ai/assets/fantasy-rpg-music/#dark-dragon-final-boss
+  크기: 482444 bytes
+  sha256: f5ef4fbdfc2d653b6bed998f9965ea04551acf97f086534032183fa8bc7a2c5d
+
